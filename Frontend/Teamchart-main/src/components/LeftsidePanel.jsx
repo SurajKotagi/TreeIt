@@ -17,6 +17,7 @@ import {
     FaTasks, // ✨ NEW
     FaRegLightbulb, // ✨ NEW
 } from "react-icons/fa";
+import { useGlobalContext } from "./utility/SidebarSlide";
 import Avatar from "boring-avatars";
 
 const LeftSidebar = ({
@@ -26,6 +27,7 @@ const LeftSidebar = ({
     selectedProjectId,
     setSelectedProjectId,
 }) => {
+    const { isSidebarOpen, closeSidebar } = useGlobalContext();
     const username = localStorage.getItem("username") || "User";
 
     const defaultAvatar = `https://api.dicebear.com/9.x/fun-emoji/svg?seed=${username}&backgroundColor=49de80,f77272,fabd23,3b82f6&eyes=closed,glasses,stars&mouth=lilSmile`;
@@ -480,11 +482,22 @@ const LeftSidebar = ({
 
     return (
         <>
+            {isSidebarOpen && (
+                <div
+                    onClick={closeSidebar}
+                    className="fixed inset-0 bg-black/40 backdrop-blur-[1px] z-40 md:hidden"
+                />
+            )}
             <motion.div
-                initial={{ x: -100, opacity: 0 }}
-                animate={{ x: 0, opacity: 1 }}
-                transition={{ duration: 0.5, ease: "easeOut" }}
-                className="w-64 h-screen bg-[#fafafa] border-r border-gray-200 flex flex-col fixed top-0 left-0 font-poppins"
+                initial={false}
+                animate={{
+                    x: isSidebarOpen ? 0 : -272,
+                    opacity: isSidebarOpen ? 1 : 0,
+                }}
+                transition={{ duration: 0.3, ease: "easeOut" }}
+                className={`w-64 h-screen bg-[#fafafa] border-r border-gray-200 flex flex-col fixed top-0 left-0 z-50 font-poppins ${
+                    isSidebarOpen ? "pointer-events-auto" : "pointer-events-none"
+                }`}
             >
                 {/* 1. App Logo Header */}
                 <div className="flex items-center gap-3 px-5 py-6">

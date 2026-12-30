@@ -13,7 +13,7 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 
 const Home = () => {
-    const { openSidebar, isSidebarOpen } = useGlobalContext();
+    const { openSidebar, closeSidebar, isSidebarOpen } = useGlobalContext();
     const [projects, setProjects] = useState([]);
     const [selectedProjectId, setSelectedProjectId] = useState(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -108,6 +108,9 @@ const Home = () => {
 
     const handleSelectProject = (projectId) => {
         setSelectedProjectId(projectId);
+        if (window.innerWidth < 768) {
+            closeSidebar();
+        }
     };
 
     return (
@@ -124,7 +127,7 @@ const Home = () => {
 
                 {/* 3. The Full-Screen Graph Canvas */}
                 <motion.div
-                    className={`h-screen transition-all duration-300 ease-in-out ${isSidebarOpen ? "ml-64" : "ml-0"}`}
+                    className={`h-screen transition-all duration-300 ease-in-out ${isSidebarOpen ? "md:ml-64" : "ml-0"}`}
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ delay: 0.2, duration: 0.5 }}
@@ -158,7 +161,7 @@ const Home = () => {
                 <AnimatePresence>
                     {isModalOpen && (
                         <motion.div
-                            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm"
+                            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
@@ -166,7 +169,7 @@ const Home = () => {
                             onClick={() => setIsModalOpen(false)}
                         >
                             <motion.div
-                                className="bg-white w-full max-w-md p-7 rounded-2xl shadow-2xl border border-gray-100"
+                                className="bg-white w-full max-w-md p-5 sm:p-7 rounded-2xl shadow-2xl border border-gray-100 max-h-[90vh] overflow-y-auto"
                                 initial={{ scale: 0.95, opacity: 0, y: 20 }}
                                 animate={{ scale: 1, opacity: 1, y: 0 }}
                                 exit={{ scale: 0.95, opacity: 0, y: 20 }}

@@ -44,7 +44,7 @@ const ActivityLogModal = ({ isOpen, onClose, projectId }) => {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    className="fixed inset-0 z-[60] flex items-center justify-center bg-gray-900/40 backdrop-blur-sm"
+                    className="fixed inset-0 z-[60] flex items-center justify-center bg-gray-900/40 backdrop-blur-sm p-3 sm:p-4"
                     onClick={onClose}
                 >
                     <motion.div
@@ -52,7 +52,7 @@ const ActivityLogModal = ({ isOpen, onClose, projectId }) => {
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.95, y: 20 }}
                         onClick={(e) => e.stopPropagation()}
-                        className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col h-[75vh]"
+                        className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col h-[85vh] sm:h-[75vh]"
                     >
                         {/* Header */}
                         <div className="flex items-center justify-between px-6 py-4 bg-gray-50/80 border-b border-gray-100">

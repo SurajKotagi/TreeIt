@@ -89,21 +89,29 @@ const RightsidePanel = ({
     return (
         <AnimatePresence>
             {isOpen && (
-                <motion.div
-                    initial={{ x: 300, opacity: 0 }}
-                    animate={{ x: 0, opacity: 1 }}
-                    exit={{ x: 300, opacity: 0 }}
-                    transition={{ type: "spring", stiffness: 250, damping: 25 }}
-                    className="fixed top-0 right-0 z-40 h-screen"
-                >
-                    <motion.div className="relative flex flex-col w-80 h-full px-6 py-8 bg-white shadow-2xl border-l border-gray-100 font-poppins">
-                        {/* Close Button */}
-                        <button
-                            onClick={closePanel}
-                            className="absolute top-4 left-[-1.5rem] bg-white border border-gray-200 p-2 rounded-full shadow-md text-gray-400 hover:text-blue-500 hover:bg-blue-50 transition-colors"
-                        >
-                            <FaChevronRight className="w-4 h-4" />
-                        </button>
+                <>
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        onClick={closePanel}
+                        className="fixed inset-0 bg-black/40 backdrop-blur-[1px] z-30 md:hidden"
+                    />
+                    <motion.div
+                        initial={{ x: 300, opacity: 0 }}
+                        animate={{ x: 0, opacity: 1 }}
+                        exit={{ x: 300, opacity: 0 }}
+                        transition={{ type: "spring", stiffness: 250, damping: 25 }}
+                        className="fixed top-0 right-0 z-40 h-screen w-full max-w-[320px] sm:w-80"
+                    >
+                        <motion.div className="relative flex flex-col w-full h-full px-5 sm:px-6 py-6 sm:py-8 bg-white shadow-2xl border-l border-gray-100 font-poppins">
+                            {/* Close Button */}
+                            <button
+                                onClick={closePanel}
+                                className="absolute top-4 right-4 md:right-auto md:left-[-1.5rem] bg-white border border-gray-200 p-2 rounded-full shadow-md text-gray-400 hover:text-blue-500 hover:bg-blue-50 transition-colors"
+                            >
+                                <FaChevronRight className="w-4 h-4" />
+                            </button>
 
                         {/* Title */}
                         <div className="mb-6">
@@ -303,6 +311,7 @@ const RightsidePanel = ({
                         </div>
                     </motion.div>
                 </motion.div>
+            </>
             )}
             {/* ✨ NEW: Team Workload Split Modal */}
             <AnimatePresence>

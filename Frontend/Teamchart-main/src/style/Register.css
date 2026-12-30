@@ -361,19 +361,24 @@ body {
 @media (max-width: 768px) {
     .register-wrapper {
         flex-direction: column-reverse;
+        height: auto;
+        min-height: 100vh;
+        overflow-y: auto;
     }
 
     .register-right,
     .register-left {
         border-radius: 0;
+        padding: 2rem 1.25rem;
+        flex: none;
     }
 
     .register-image {
-        max-width: 200px;
+        max-width: 180px;
     }
 
     .register-welcome {
-        font-size: 2rem;
+        font-size: 1.75rem;
     }
 }
 

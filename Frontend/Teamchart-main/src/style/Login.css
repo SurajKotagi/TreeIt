@@ -362,18 +362,23 @@ body::-webkit-scrollbar {
 @media (max-width: 768px) {
     .login-wrapper {
         flex-direction: column-reverse;
+        height: auto;
+        min-height: 100vh;
+        overflow-y: auto;
     }
 
     .login-right,
     .login-left {
         border-radius: 0;
+        padding: 2rem 1.25rem;
+        flex: none;
     }
 
     .login-image {
-        max-width: 200px;
+        max-width: 180px;
     }
 
     .login-welcome {
-        font-size: 2rem;
+        font-size: 1.75rem;
     }
 }

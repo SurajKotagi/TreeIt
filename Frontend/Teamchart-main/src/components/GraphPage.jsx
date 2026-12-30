@@ -103,7 +103,9 @@ const Content = ({ selectedProjectId, projectName }) => {
     const [saveStatus, setSaveStatus] = useState("Saved"); // "Save", "Saving...", "Saved"
     // ✨ ADD THIS NEW STATE: Acts as a lock to prevent bad saves
     const [isFetchingGraph, setIsFetchingGraph] = useState(true);
-    const [isRightPanelOpen, setIsRightPanelOpen] = useState(true);
+    const [isRightPanelOpen, setIsRightPanelOpen] = useState(
+        typeof window !== "undefined" ? window.innerWidth >= 768 : true,
+    );
     const [isLogsModalOpen, setIsLogsModalOpen] = useState(false);
     // ✨ LIVE CURSOR STATES ✨
     const [cursors, setCursors] = useState({});
@@ -971,14 +973,14 @@ const Content = ({ selectedProjectId, projectName }) => {
                 {/* ✨ UNIFIED TOP-LEFT CONTROL PILL ✨ */}
                 <Panel
                     position="top-left"
-                    className="mt-5 ml-5 bg-white/80 backdrop-blur-md p-1.5 pr-4 rounded-xl shadow-sm border border-gray-200 flex items-center gap-3"
+                    className="mt-3 ml-3 sm:mt-5 sm:ml-5 bg-white/80 backdrop-blur-md p-1 sm:p-1.5 pr-2.5 sm:pr-4 rounded-xl shadow-sm border border-gray-200 flex items-center gap-2 sm:gap-3 max-w-[calc(100vw-24px)]"
                 >
                     {/* 1. Integrated Left Sidebar Toggle */}
                     <motion.button
                         onClick={() =>
                             isSidebarOpen ? closeSidebar() : openSidebar()
                         }
-                        className="w-9 h-9 flex items-center justify-center bg-white border border-gray-100 hover:bg-blue-50 text-gray-500 hover:text-blue-600 hover:border-blue-200 rounded-lg shadow-sm transition-all"
+                        className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center bg-white border border-gray-100 hover:bg-blue-50 text-gray-500 hover:text-blue-600 hover:border-blue-200 rounded-lg shadow-sm transition-all shrink-0"
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
                         title="Toggle Projects Sidebar"
@@ -987,11 +989,11 @@ const Content = ({ selectedProjectId, projectName }) => {
                     </motion.button>
 
                     {/* 2. Vertical Divider */}
-                    <div className="w-[1px] h-5 bg-gray-200"></div>
+                    <div className="w-[1px] h-5 bg-gray-200 shrink-0"></div>
 
                     {/* 3. Project Status Breadcrumb */}
-                    <div className="flex items-center gap-2.5">
-                        <div className="relative flex h-2.5 w-2.5">
+                    <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                        <div className="relative flex h-2.5 w-2.5 shrink-0">
                             {selectedProjectId && (
                                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
                             )}
@@ -999,7 +1001,7 @@ const Content = ({ selectedProjectId, projectName }) => {
                                 className={`relative inline-flex rounded-full h-2.5 w-2.5 ${selectedProjectId ? "bg-blue-500" : "bg-gray-400"}`}
                             ></span>
                         </div>
-                        <div className="text-sm font-semibold text-gray-700 mt-0.5 whitespace-nowrap">
+                        <div className="text-xs sm:text-sm font-semibold text-gray-700 mt-0.5 truncate max-w-[160px] sm:max-w-[220px] md:max-w-none">
                             {selectedProjectId
                                 ? projectName || "Unnamed Project"
                                 : "No Project Selected"}
@@ -1009,8 +1011,8 @@ const Content = ({ selectedProjectId, projectName }) => {
                     {/* ✨ NEW: 4. Active Users Stack */}
                     {selectedProjectId && activeUsers.length > 0 && (
                         <>
-                            <div className="w-[1px] h-5 bg-gray-200 ml-1"></div>
-                            <div className="flex items-center -space-x-2 pl-1">
+                            <div className="hidden sm:block w-[1px] h-5 bg-gray-200 ml-1"></div>
+                            <div className="hidden sm:flex items-center -space-x-2 pl-1">
                                 {activeUsers.map((user, index) => (
                                     <div
                                         key={user.username}
@@ -1053,16 +1055,11 @@ const Content = ({ selectedProjectId, projectName }) => {
                     )}
                 </Panel>
 
-                {/* ✨ TOP-RIGHT GLOBAL ACTIONS ✨ */}
-                <Panel
-                    position="top-right"
-                    className="mt-5 mr-5 flex gap-3 z-40"
-                    style={{
-                        transition: "transform 0.3s ease-in-out",
-                        transform: isRightPanelOpen
-                            ? "translateX(-340px)"
-                            : "translateX(0px)",
-                    }}
+                {/* ✨ GLOBAL ACTIONS (Bottom-Right on mobile, Top-Right on desktop) ✨ */}
+                <div
+                    className={`absolute bottom-3 right-3 md:bottom-auto md:top-5 md:right-5 flex gap-1.5 sm:gap-3 z-30 transition-transform duration-300 ease-in-out ${
+                        isRightPanelOpen ? "md:-translate-x-[340px]" : ""
+                    }`}
                 >
                     {/* Smart Autosave Button */}
                     <motion.button
@@ -1070,7 +1067,8 @@ const Content = ({ selectedProjectId, projectName }) => {
                         whileHover={{ y: -2 }}
                         whileTap={{ scale: 0.97 }}
                         disabled={isAutosaving || saveStatus === "Saved"}
-                        className={`group flex items-center justify-center gap-2 bg-white/80 backdrop-blur-md border px-4 py-2.5 rounded-xl font-medium transition-all shadow-sm
+                        title={saveStatus === "Unsaved" ? "Save Now" : saveStatus}
+                        className={`group flex items-center justify-center gap-2 bg-white/80 backdrop-blur-md border px-2.5 py-2 md:px-4 md:py-2.5 rounded-xl font-medium transition-all shadow-sm
                         ${saveStatus === "Unsaved" ? "border-amber-300 text-amber-600 hover:bg-amber-50" : ""}
                         ${saveStatus === "Saving..." ? "border-blue-300 text-blue-500 opacity-80 cursor-wait" : ""}
                         ${saveStatus === "Saved" ? "border-gray-200 text-gray-500 cursor-default" : "border-gray-200 text-gray-700 hover:text-indigo-600"}
@@ -1087,7 +1085,9 @@ const Content = ({ selectedProjectId, projectName }) => {
                             />
                         )}
 
-                        {saveStatus === "Unsaved" ? "Save Now" : saveStatus}
+                        <span className="hidden md:inline">
+                            {saveStatus === "Unsaved" ? "Save Now" : saveStatus}
+                        </span>
                     </motion.button>
 
                     {/* Export Button (unchanged) */}
@@ -1095,10 +1095,11 @@ const Content = ({ selectedProjectId, projectName }) => {
                         onClick={handleDownload}
                         whileHover={{ y: -2 }}
                         whileTap={{ scale: 0.97 }}
-                        className="group flex items-center justify-center gap-2 bg-white/80 backdrop-blur-md border border-gray-200 text-gray-700 hover:text-indigo-600 hover:bg-gray-50 hover:border-gray-300 px-4 py-2.5 rounded-xl font-medium transition-all shadow-sm"
+                        title="Export PNG"
+                        className="group flex items-center justify-center gap-2 bg-white/80 backdrop-blur-md border border-gray-200 text-gray-700 hover:text-indigo-600 hover:bg-gray-50 hover:border-gray-300 px-2.5 py-2 md:px-4 md:py-2.5 rounded-xl font-medium transition-all shadow-sm"
                     >
                         <FaDownload className="text-gray-400 group-hover:text-indigo-500 transition-colors" />{" "}
-                        Export
+                        <span className="hidden md:inline">Export</span>
                     </motion.button>
 
                     {/* Logs Button */}
@@ -1106,10 +1107,11 @@ const Content = ({ selectedProjectId, projectName }) => {
                         onClick={() => setIsLogsModalOpen(true)}
                         whileHover={{ y: -2 }}
                         whileTap={{ scale: 0.97 }}
-                        className="group flex items-center justify-center gap-2 bg-white/80 backdrop-blur-md border border-gray-200 text-gray-700 hover:text-indigo-600 hover:bg-indigo-50 hover:border-indigo-300 px-4 py-2.5 rounded-xl font-medium transition-all shadow-sm"
+                        title="Activity Logs"
+                        className="group flex items-center justify-center gap-2 bg-white/80 backdrop-blur-md border border-gray-200 text-gray-700 hover:text-indigo-600 hover:bg-indigo-50 hover:border-indigo-300 px-2.5 py-2 md:px-4 md:py-2.5 rounded-xl font-medium transition-all shadow-sm"
                     >
                         <FaHistory className="text-gray-400 group-hover:text-indigo-500 transition-colors" />{" "}
-                        Logs
+                        <span className="hidden md:inline">Logs</span>
                     </motion.button>
 
                     {/* ✨ NEW: Sign Out Button */}
@@ -1117,10 +1119,11 @@ const Content = ({ selectedProjectId, projectName }) => {
                         onClick={handleSignOut}
                         whileHover={{ y: -2 }}
                         whileTap={{ scale: 0.97 }}
-                        className="group flex items-center justify-center gap-2 bg-white/80 backdrop-blur-md border border-gray-200 text-gray-700 hover:text-red-600 hover:bg-red-50 hover:border-red-200 px-4 py-2.5 rounded-xl font-medium transition-all shadow-sm"
+                        title="Sign Out"
+                        className="group flex items-center justify-center gap-2 bg-white/80 backdrop-blur-md border border-gray-200 text-gray-700 hover:text-red-600 hover:bg-red-50 hover:border-red-200 px-2.5 py-2 md:px-4 md:py-2.5 rounded-xl font-medium transition-all shadow-sm"
                     >
                         <FaSignOutAlt className="text-gray-400 group-hover:text-red-500 transition-colors" />{" "}
-                        Sign Out
+                        <span className="hidden md:inline">Sign Out</span>
                     </motion.button>
 
                     {/* ✨ NEW: Button to re-open the Right Panel when it's closed */}
@@ -1131,33 +1134,28 @@ const Content = ({ selectedProjectId, projectName }) => {
                                 animate={{ opacity: 1, scale: 1, x: 0 }}
                                 exit={{ opacity: 0, scale: 0.8, x: 20 }}
                                 onClick={() => setIsRightPanelOpen(true)}
-                                className="flex items-center justify-center w-10 h-10 ml-2 bg-white/80 backdrop-blur-md border border-gray-200 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-full shadow-sm transition-all"
+                                className="flex items-center justify-center w-9 h-9 md:w-10 md:h-10 ml-0.5 md:ml-2 bg-white/80 backdrop-blur-md border border-gray-200 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-full shadow-sm transition-all"
                                 title="Open Task Configurator"
                             >
                                 <FaChevronLeft size={14} />
                             </motion.button>
                         )}
                     </AnimatePresence>
-                </Panel>
+                </div>
 
                 {/* ✨ MOVED TO BOTTOM-LEFT SAFE ZONE ✨ */}
                 <Controls
                     position="bottom-left"
-                    className="bg-white/90 backdrop-blur-sm rounded-lg shadow-sm border border-gray-200 ml-5 mb-5"
+                    className="bg-white/90 backdrop-blur-sm rounded-lg shadow-sm border border-gray-200 ml-3 mb-3 sm:ml-5 sm:mb-5"
                 />
 
                 <MiniMap
                     position="bottom-right"
                     zoomable
                     pannable
-                    className="rounded-xl shadow-md overflow-hidden border border-gray-200 mb-5"
-                    style={{
-                        transition:
-                            "transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
-                        transform: isRightPanelOpen
-                            ? "translateX(-340px)"
-                            : "translateX(0px)",
-                    }}
+                    className={`hidden md:block rounded-xl shadow-md overflow-hidden border border-gray-200 mb-5 transition-transform duration-300 ease-out ${
+                        isRightPanelOpen ? "md:-translate-x-[340px]" : ""
+                    }`}
                     nodeBorderRadius={8}
                     // Down in your return block for the MiniMap
                     nodeColor={(node) => {
